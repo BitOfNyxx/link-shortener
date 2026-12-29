@@ -1,3 +1,5 @@
+import os
+
 from flask import Flask, abort, redirect, request
 
 from link_shortener.codes import make_code
@@ -30,6 +32,9 @@ def make_link(long_link):
 
 @app.route("/links", methods=["POST"])
 def return_new_link():
+    API_KEY = os.environ["API_KEY"]
+    if request.headers.get("X-API-Key") != API_KEY:
+        abort(401)
     long_link = request.form["url"]
     new_code = make_link(long_link)
     return new_code
