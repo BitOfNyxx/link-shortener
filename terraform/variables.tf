@@ -5,6 +5,7 @@ variable "location" {
 }
 
 variable "api_key" {
+  type        = string
   sensitive   = true
   description = "API Key for creating links"
 
