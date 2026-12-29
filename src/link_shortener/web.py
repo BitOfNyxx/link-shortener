@@ -1,5 +1,7 @@
 from flask import Flask, abort, redirect
 
+from link_shortener.codes import make_code
+
 app = Flask(__name__)
 
 LINKS = {"abc123": "https://boot.dev", "banana": "https://google.com"}
@@ -16,3 +18,11 @@ def show_full_url(code):
         abort(404)
     full_url = LINKS[code]
     return redirect(full_url)
+
+
+def make_link(long_link):
+    new_code = make_code()
+    while new_code in LINKS:
+        new_code = make_code()
+    LINKS[new_code] = long_link
+    return new_code
