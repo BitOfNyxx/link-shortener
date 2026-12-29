@@ -9,4 +9,12 @@ wheels/
 # Virtual environments
 .venv
 
+# .env file
 .env
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
