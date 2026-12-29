@@ -7,6 +7,7 @@ terraform {
   }
   backend "azurerm" {
     use_azuread_auth     = true
+    storage_use_azuread  = true
     storage_account_name = "sttfstatenyxx01"
     container_name       = "tfstate"
     key                  = "link-shortener.tfstate"
