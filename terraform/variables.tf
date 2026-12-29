@@ -6,6 +6,6 @@ variable "location" {
 
 variable "api_key" {
   sensitive   = true
-  description = "API Key for Managed Identity"
+  description = "API Key for creating links"
 
 }
