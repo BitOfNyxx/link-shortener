@@ -3,10 +3,9 @@ import os
 from flask import Flask, abort, redirect, request
 
 from link_shortener.codes import make_code
+from link_shortener.storage import get_link, save_link
 
 app = Flask(__name__)
-
-LINKS = {"abc123": "https://boot.dev", "banana": "https://google.com"}
 
 
 @app.route("/")
@@ -16,17 +15,17 @@ def hello_world():
 
 @app.route("/<code>")
 def show_full_url(code):
-    if code not in LINKS:
+    link = get_link(code)
+    if link is None:
         abort(404)
-    full_url = LINKS[code]
-    return redirect(full_url)
+    return redirect(link)
 
 
 def make_link(long_link):
     new_code = make_code()
-    while new_code in LINKS:
+    while get_link(new_code) is not None:
         new_code = make_code()
-    LINKS[new_code] = long_link
+    save_link(new_code, long_link)
     return new_code
 
 
