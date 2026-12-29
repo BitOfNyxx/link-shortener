@@ -1,4 +1,4 @@
-from flask import Flask, abort, redirect
+from flask import Flask, abort, redirect, request
 
 from link_shortener.codes import make_code
 
@@ -25,4 +25,11 @@ def make_link(long_link):
     while new_code in LINKS:
         new_code = make_code()
     LINKS[new_code] = long_link
+    return new_code
+
+
+@app.route("/links", methods=["POST"])
+def return_new_link():
+    long_link = request.form["url"]
+    new_code = make_link(long_link)
     return new_code

@@ -24,3 +24,14 @@ def test_new_code_given():
     response = test_client.get("/" + new_code)
     assert response.status_code == 302
     assert response.location == "https://rhea.dev"
+
+
+def test_new_code_post():
+    long_link = "https://example.com"
+    test_client = app.test_client()
+    response = test_client.post("/links", data={"url": long_link})
+    assert response.status_code == 200
+    assert len(response.text) == 6
+    redirect_test = test_client.get(f"/{response.text}")
+    assert redirect_test.status_code == 302
+    assert redirect_test.location == "https://example.com"
