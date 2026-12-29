@@ -13,3 +13,8 @@ resource "azurerm_storage_account" "storageaccount" {
   tags                      = local.tags
   shared_access_key_enabled = false
 }
+
+resource "azurerm_storage_table" "storagetable" {
+  name               = "links"
+  storage_account_id = azurerm_storage_account.storageaccount.id
+}
