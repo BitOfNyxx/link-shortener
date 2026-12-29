@@ -26,12 +26,25 @@ def test_new_code_given():
     assert response.location == "https://rhea.dev"
 
 
-def test_new_code_post():
+def test_new_code_post(monkeypatch):
+    monkeypatch.setenv("API_KEY", "test123")
     long_link = "https://example.com"
     test_client = app.test_client()
-    response = test_client.post("/links", data={"url": long_link})
+    response = test_client.post(
+        "/links", headers={"X-API-Key": "test123"}, data={"url": long_link}
+    )
     assert response.status_code == 200
     assert len(response.text) == 6
     redirect_test = test_client.get(f"/{response.text}")
     assert redirect_test.status_code == 302
     assert redirect_test.location == "https://example.com"
+
+
+def test_invalid_api_key_on_post(monkeypatch):
+    monkeypatch.setenv("API_KEY", "test123")
+    long_link = "https://example.com"
+    test_client = app.test_client()
+    response = test_client.post(
+        "/links", headers={"X-API-Key": "wrong"}, data={"url": long_link}
+    )
+    assert response.status_code == 401
