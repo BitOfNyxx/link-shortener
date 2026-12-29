@@ -7,7 +7,6 @@ terraform {
   }
   backend "azurerm" {
     use_azuread_auth     = true
-    storage_use_azuread  = true
     storage_account_name = "sttfstatenyxx01"
     container_name       = "tfstate"
     key                  = "link-shortener.tfstate"
@@ -17,4 +16,5 @@ terraform {
 provider "azurerm" {
   features {}
   resource_providers_to_register = ["Microsoft.Storage", "Microsoft.App"]
+  storage_use_azuread            = true
 }
