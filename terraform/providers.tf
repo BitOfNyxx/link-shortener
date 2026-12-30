@@ -4,7 +4,12 @@ terraform {
       source  = "hashicorp/azurerm"
       version = "~> 5.0"
     }
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.0"
+    }
   }
+
   backend "azurerm" {
     use_azuread_auth     = true
     storage_account_name = "sttfstatenyxx01"
@@ -17,4 +22,8 @@ provider "azurerm" {
   features {}
   resource_providers_to_register = ["Microsoft.Storage", "Microsoft.App"]
   storage_use_azuread            = true
+}
+
+provider "cloudflare" {
+  api_token = var.cloudflare_token
 }
