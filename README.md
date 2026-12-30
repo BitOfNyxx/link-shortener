@@ -42,6 +42,7 @@ curl -d "url=https://example.com" -H "X-API-Key: YOUR_KEY" https://go.bitofnyxx.
 | `Dockerfile` | Builds the container image, which runs the app with gunicorn |
 | `terraform/` | Everything in Azure (storage, the Container App, identities and permissions), and the DNS records in Cloudflare |
 | `.github/workflows/ci.yml` | Checks each change, then publishes and deploys it |
+| `.github/dependabot.yml` | Opens pull requests when the packages, actions or images have updates |
 
 ## Run the tests
 

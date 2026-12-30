@@ -1,0 +1,31 @@
+# Opens pull requests when something this project depends on has an update.
+# Each one goes through the same checks as any other pull request.
+version: 2
+updates:
+  # Python packages
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      python-packages:
+        patterns: ["*"]
+
+  # The actions used in the pipeline
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # The images the Dockerfile starts from
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: monthly
+    ignore:
+      # Move to a new Python version on purpose, not automatically
+      - dependency-name: python
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
