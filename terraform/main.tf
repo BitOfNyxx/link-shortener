@@ -69,6 +69,10 @@ resource "azurerm_container_app" "lsapp" {
     name  = "api-key"
     value = var.api_key
   }
+
+  lifecycle {
+    ignore_changes = [template[0].container[0].image]
+  }
 }
 
 resource "azurerm_role_assignment" "systemRoles" {
