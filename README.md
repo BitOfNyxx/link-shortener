@@ -2,7 +2,7 @@
 
 A small link shortener written in Python and hosted on Azure, with everything it runs on built in Terraform. I'm building it to learn how to take an app from my own machine to a live service.
 
-> **Status:** live on Azure. New versions are tested and published by GitHub Actions, but I still deploy them by hand with Terraform. Automatic deploys and my own domain are next.
+> **Status:** live on Azure. When I merge a pull request, GitHub Actions tests the new version, publishes it and puts it live. My own domain is next.
 
 ## How it works
 
@@ -35,8 +35,8 @@ curl -d "url=https://example.com" -H "X-API-Key: YOUR_KEY" https://YOUR_APP_ADDR
 | `src/link_shortener/storage.py` | Saves links to Azure Table Storage and reads them back |
 | `tests/` | Tests, which use a fake version of the storage so they never touch Azure |
 | `Dockerfile` | Builds the container image, which runs the app with gunicorn |
-| `terraform/` | Everything in Azure: storage, the Container App and its permissions |
-| `.github/workflows/ci.yml` | Checks each change and publishes the image |
+| `terraform/` | Everything in Azure: storage, the Container App, and the identities and permissions |
+| `.github/workflows/ci.yml` | Checks each change, then publishes and deploys it |
 
 ## Run the tests
 
@@ -77,6 +77,12 @@ terraform apply
 
 Terraform prints the app's address at the end. If links give a `500` error at first, wait a few minutes, because the app's permission to use the table can take a while to start working.
 
+### Let the pipeline deploy it
+
+In `terraform/github.tf`, change `subject` to match your repository. For a repository created after 15 July 2026, it includes the ID numbers of your account and repository, which `gh api repos/YOUR_NAME/link-shortener --jq '.owner.id, .id'` prints.
+
+Then add three Actions secrets to your repository: `AZURE_CLIENT_ID`, which is the client ID of the `id-linkshortener-deploy` identity, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. If you change the names of the app or resource group, change them in `ci.yml` too.
+
 ### Run the app on your own machine
 
 This uses the real table in Azure, so create everything above first. Your own account also needs access to the table, and being Owner of the subscription isn't enough. Use your storage account's name here:
@@ -105,10 +111,15 @@ Changes to `main` go through a pull request, and `lint`, `test` and `build` all 
 | `test` | Runs the tests with pytest | Pull requests and `main` |
 | `build` | Checks that the container image builds | After `lint` and `test` pass |
 | `publish` | Publishes the image to `ghcr.io/bitofnyxx/link-shortener`, for Intel/AMD and ARM | `main` only, after `build` passes |
+| `deploy` | Tells the Container App to run the new image | `main` only, after `publish` passes |
 
 Each image is tagged `latest` and with the full ID of the commit it was built from.
 
-To deploy a new version, I change the image tag in `terraform/main.tf` and run `terraform apply`. Going back to an older version works the same way.
+There is no Azure password stored in GitHub. The `deploy` job signs in with OpenID Connect: GitHub gives it a short-lived signed token, and Azure accepts it only from this repository's `main` branch. That identity can manage Container Apps in this project's resource group, but it has no access to the stored links.
+
+To undo a bad release, I revert its pull request, and the pipeline deploys the result like any other change.
+
+Terraform creates the app but ignores later changes to its image, so running `terraform apply` doesn't undo a deploy.
 
 ## Cost
 
@@ -119,12 +130,13 @@ It should cost little or nothing for personal use. The app shuts down when nobod
 - **Container Apps instead of a VM.** It can scale down to nothing, handles HTTPS, and leaves no server to patch. The trade-off is that the first visit after a quiet spell takes a few seconds longer.
 - **Table Storage instead of a SQL database.** The app only ever looks up one link by its code, which is what Table Storage is good at, and it's much cheaper than keeping a database running.
 - **No storage passwords.** The app signs in with a managed identity, which only has access to the data in this project's storage account. Shared keys are turned off, so there isn't one to leak.
-- **Deploying an exact version.** Terraform uses the image tagged with the commit ID rather than `latest`, so it's always clear which version is running.
+- **Terraform for the setup, the pipeline for the version.** Terraform manages the things that rarely change, and the pipeline only changes which image is running. That way the pipeline doesn't need permission to change everything else.
+- **Deploying an exact version.** The pipeline deploys the image tagged with the commit ID rather than `latest`, so it's always clear which version is running.
 - **Fake storage in the tests.** They run quickly, need no access to Azure, and don't fill the real table with test links.
 
 ## Next steps
 
 - [x] Store links in Azure so they survive a restart
 - [x] Host the app on Azure Container Apps
-- [ ] Deploy automatically when a pull request is merged
+- [x] Deploy automatically when a pull request is merged
 - [ ] Use my own domain

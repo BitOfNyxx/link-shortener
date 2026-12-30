@@ -13,5 +13,6 @@ RUN uv sync --locked --no-dev
 
 ENV PATH="/app/.venv/bin:$PATH"
 ENV PYTHONUNBUFFERED=1
+ENV UV_COMPILE_BYTECODE=1
 
 CMD ["gunicorn", "--bind", "0.0.0.0:8000", "link_shortener.web:app"]
