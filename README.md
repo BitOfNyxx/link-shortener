@@ -9,18 +9,21 @@ A small link shortener written in Python and hosted on Azure, with everything it
 ```mermaid
 graph LR
     visitor["Visitor"] -->|"GET go.bitofnyxx.me/abc123"| app
-    me["Me"] -->|"POST /links<br/>with an API key"| app
+    me["Me"] -->|"GET and POST /new<br/>with an API key"| app
     app["Flask app<br/>Azure Container Apps"] -->|managed identity| table["Links<br/>Azure Table Storage"]
 ```
 
 | Request | What it does | Response |
 | --- | --- | --- |
 | `GET /<code>` | Looks up the code and redirects to the full link | `302`, or `404` if the code doesn't exist |
-| `POST /links` | Saves a link under a new random code. Needs an API key. | The new code, or `401` if the key is wrong |
+| `GET /` | Shows a short page about the project | `200` |
+| `GET /new` | Shows a form for making a link | `200` |
+| `POST /new` | Saves the link from the form under a new random code. Needs the API key. | A page with the short link, `401` if the key is wrong, or `400` if the link isn't valid |
+| `POST /links` | Does the same for scripts, with the key in a header | The new code, `401` or `400` |
 
 Anyone can follow a link, but only someone with the API key can create one. Codes are six random characters, and the app checks that a code is free before using it.
 
-Create a link:
+The easiest way to make a link is the form at `/new`, where a password manager can fill in the key. From a terminal:
 
 ```bash
 curl -d "url=https://example.com" -H "X-API-Key: YOUR_KEY" https://go.bitofnyxx.me/links
@@ -30,7 +33,9 @@ curl -d "url=https://example.com" -H "X-API-Key: YOUR_KEY" https://go.bitofnyxx.
 
 | Path | What it does |
 | --- | --- |
-| `src/link_shortener/web.py` | The web routes and the API key check |
+| `src/link_shortener/web.py` | The web routes, and the checks on the API key and the links |
+| `src/link_shortener/templates/` | The HTML pages |
+| `src/link_shortener/static/` | The styling, the icon and the copy button |
 | `src/link_shortener/codes.py` | Makes the random codes |
 | `src/link_shortener/storage.py` | Saves links to Azure Table Storage and reads them back |
 | `tests/` | Tests, which use a fake version of the storage so they never touch Azure |
@@ -149,6 +154,8 @@ It should cost little or nothing for personal use. The app shuts down when nobod
 - **Container Apps instead of a VM.** It can scale down to nothing, handles HTTPS, and leaves no server to patch. The trade-off is that the first visit after a quiet spell takes a few seconds longer.
 - **Table Storage instead of a SQL database.** The app only ever looks up one link by its code, which is what Table Storage is good at, and it's much cheaper than keeping a database running.
 - **No storage passwords.** The app signs in with a managed identity, which only has access to the data in this project's storage account. Shared keys are turned off, so there isn't one to leak.
+- **Checking what comes in.** Links have to start with `http://` or `https://`, so nobody ends up at something like a `javascript:` address. Anything that couldn't be a code gets a `404` without a table lookup. The pages only load files from this site, and other sites can't embed them.
+- **Asking for the key every time.** The form needs the key for each link instead of keeping me signed in. That leaves no login session to steal or misuse, and my password manager fills it in anyway.
 - **Terraform for the setup, the pipeline for the version.** Terraform manages the things that rarely change, and the pipeline only changes which image is running. That way the pipeline doesn't need permission to change everything else.
 - **Deploying an exact version.** The pipeline deploys the image tagged with the commit ID rather than `latest`, so it's always clear which version is running.
 - **DNS in Terraform, and straight to Azure.** The DNS records use the app's address and verification code directly, so there is nothing to copy across by hand. Visitors don't go through Cloudflare's proxy, because Azure's free certificate needs the domain to point straight at the app.
@@ -160,3 +167,4 @@ It should cost little or nothing for personal use. The app shuts down when nobod
 - [x] Host the app on Azure Container Apps
 - [x] Deploy automatically when a pull request is merged
 - [x] Use my own domain
+- [x] Make links from a web page instead of the terminal

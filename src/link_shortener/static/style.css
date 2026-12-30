@@ -1,0 +1,118 @@
+:root {
+  color-scheme: light dark;
+  --background: #f5f7f6;
+  --text: #17211f;
+  --quiet: #566460;
+  --line: #a9b6b2;
+  --field: #ffffff;
+  --accent: #1f5f54;
+  --on-accent: #ffffff;
+  --error: #a3261b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #131a18;
+    --text: #e8eeec;
+    --quiet: #9dada8;
+    --line: #52625d;
+    --field: #1c2523;
+    --accent: #7fcdbd;
+    --on-accent: #10211d;
+    --error: #ff9d90;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 1.0625rem/1.55 system-ui, sans-serif;
+}
+
+main {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: clamp(2.5rem, 14vh, 8rem) 1.25rem 3rem;
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--accent);
+}
+
+.links {
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links li {
+  margin-bottom: 0.5rem;
+}
+
+label {
+  display: block;
+  margin: 1.25rem 0 0.35rem;
+  font-weight: 600;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--field);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  padding: 0.7rem 1.25rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+form button {
+  margin-top: 1.5rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.result {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.result input {
+  flex: 1 1 18rem;
+}
+
+.note {
+  color: var(--quiet);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--error);
+  font-weight: 600;
+}
