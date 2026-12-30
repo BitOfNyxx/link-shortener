@@ -1,7 +1,7 @@
 [project]
 name = "link-shortener"
 version = "0.1.0"
-description = "Add your description here"
+description = "Link Shortener hosted in Azure"
 readme = "README.md"
 authors = [
     { name = "BitOfNyxx", email = "nyxx@bitofnyxx.me" }
