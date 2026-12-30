@@ -169,3 +169,10 @@ It should cost little or nothing for personal use. The app shuts down when nobod
 - [x] Deploy automatically when a pull request is merged
 - [x] Use my own domain
 - [x] Make links from a web page instead of the terminal
+
+## Use of AI
+
+Claude, an AI assistant, wrote these parts, which I reviewed before merging:
+
+- **The web pages:** the front page, the form at `/new` and the "Link not found" page, along with their Flask routes, the checks on keys and links, and the tests for them ([#11](https://github.com/BitOfNyxx/link-shortener/pull/11)).
+- **The Dependabot config** ([#12](https://github.com/BitOfNyxx/link-shortener/pull/12)).
